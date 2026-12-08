@@ -19,8 +19,8 @@ uri="http://www.springframework.org/tags/form"%>
   <body>
     <div class="row mt-4">
       <div class="col-6 mx-auto">
-        <h4>Create User</h4>
-        <form:form method="post" action="/admin/user/create" modelAttribute="newUser">
+        <h4>${title}</h4>
+        <form:form method="post" action="/admin/user/create" modelAttribute="user">
           <div class="mb-3">
             <label class="form-label">Email address</label>
             <form:input type="email" class="form-control" path="email" />
