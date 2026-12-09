@@ -51,7 +51,7 @@ public class UserController {
         List<User> users = this.userService.getAllUsers();
         System.out.println("123" + users);
         model.addAttribute("users", users);
-        return "admin/user/users";
+        return "admin/user/table-users";
     }
 
     @RequestMapping(path = "/admin/create", method = RequestMethod.GET)
@@ -83,7 +83,7 @@ public class UserController {
 
     @RequestMapping()
     public String getHomePage(Model model) {
-        return "admin/user/users";
+        return "admin/user/table-users";
     }
 
 }

@@ -13,7 +13,13 @@
                 </head>
 
                 <body>
-                    <table class="table table-striped">
+                    <div class="row col-md-9 mx-auto mt-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4>Danh sách người dùng</h4>
+                            <a href="/admin/create" class="btn btn-primary btn-sm">Add User</a>
+                        </div>
+
+                        <table class="table table-striped">
                         <thead>
                             <tr>
                                 <th scope="col">#</th>
@@ -38,9 +44,7 @@
                             </c:forEach>
                         </tbody>
                     </table>
-
-                    <a href="/admin/create" class="btn btn-primary btn-sm">Add User</a>
-
+                    </div>
                 </body>
 
                 </html>
