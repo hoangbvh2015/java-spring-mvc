@@ -1,49 +1,37 @@
-package com.sowhat.shopacc.controllers;
+package com.sowhat.shopacc.controllers.admin;
 
 import java.util.List;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.view.RedirectView;
 
 import com.sowhat.shopacc.domain.User;
+import com.sowhat.shopacc.service.UploadService;
 import com.sowhat.shopacc.service.UserService;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
-// @RestController 
-// public class UserController {
-
-//     private  UserService userService;
-
-//     public UserController(UserService userService) {
-//         this.userService = userService;
-//     }
-
-//     @GetMapping("")
-//     public String getHomePage(){
-//         return this.userService.handleHello();
-//     }
-// }
+import org.springframework.web.multipart.MultipartFile;
 
 @Controller
 public class UserController {
 
-    // static
-    // @RequestMapping("/sowhat")
-    // public String getHomePage() {
-    // return "sowhat.html";
-    // }
+    private final UserService userService;
+    private final UploadService uploadService;
+    private final PasswordEncoder passwordEncoder;
 
-    private UserService userService;
-
-    public UserController(UserService userService) {
+    public UserController(UserService userService, UploadService uploadService, PasswordEncoder passwordEncoder) {
         this.userService = userService;
+        this.uploadService = uploadService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @RequestMapping(path = "/admin/users", method = RequestMethod.GET)
@@ -54,17 +42,23 @@ public class UserController {
         return "admin/user/table-users";
     }
 
-    @RequestMapping(path = "/admin/create", method = RequestMethod.GET)
+    @GetMapping(path = "/admin/create")
     public String getCreateUserAdminPage(Model model) {
         model.addAttribute("user", new User());
         model.addAttribute("title", "Create User");
         return "admin/user/create";
     }
 
-    @RequestMapping(path = "/admin/user/create", method = RequestMethod.POST)
-    public RedirectView createUserAdmin(@ModelAttribute("newUser") User user, RedirectAttributes redirectAttributes) {
+    @PostMapping(path = "/admin/user/create")
+    public RedirectView createUserAdmin(@ModelAttribute("user") User user,
+            @RequestParam("avatarFile") MultipartFile avatarFile, RedirectAttributes redirectAttributes) {
         final RedirectView redirectView = new RedirectView("/admin/users", true);
         System.out.println(user);
+        String avatar = this.uploadService.saveFile(avatarFile);
+        String password = this.passwordEncoder.encode(user.getPassword());
+        user.setAvatar(avatar);
+        user.setPassword(password);
+        user.setRole(this.userService.getRoleByName(user.getRole().getName()));
         this.userService.createUser(user);
         return redirectView;
     }
@@ -81,9 +75,11 @@ public class UserController {
         return "admin/user/create";
     }
 
-    @RequestMapping()
-    public String getHomePage(Model model) {
-        return "admin/user/table-users";
+    @GetMapping("/admin/user/{id}/delete")
+    public RedirectView deleteUser(@PathVariable Long id) {
+        this.userService.deleteUser(this.userService.getUserById(id));
+        final RedirectView redirectView = new RedirectView("/admin/users", true);
+        return redirectView;
     }
 
 }

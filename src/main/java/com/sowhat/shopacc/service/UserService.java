@@ -4,14 +4,20 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.sowhat.shopacc.domain.Role;
 import com.sowhat.shopacc.domain.User;
+import com.sowhat.shopacc.repository.RoleRepository;
 import com.sowhat.shopacc.repository.UserRepository;
 
 @Service 
 public class UserService {
     private final UserRepository userRepository;
-    public UserService(UserRepository userRepository) {
+    private final RoleRepository roleRepository;
+
+
+    public UserService(UserRepository userRepository, RoleRepository roleRepository) {
         this.userRepository = userRepository;
+        this.roleRepository = roleRepository;
     }
 
     public  List<User> getAllUsers(){
@@ -24,5 +30,13 @@ public class UserService {
 
     public User createUser(User user){
         return this.userRepository.save(user);
+    }
+
+    public void deleteUser(User user){
+        this.userRepository.delete(user);
+    }
+
+    public Role getRoleByName(String roleName){
+        return this.roleRepository.findByName(roleName);
     }
 }

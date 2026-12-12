@@ -39,6 +39,7 @@
                                                 <th scope="col">Name</th>
                                                 <th scope="col">Email</th>
                                                 <th scope="col">Phone</th>
+                                                <th scope="col">Role</th>
                                                 <th scope="col">Hành động</th>
                                             </tr>
                                         </thead>
@@ -49,11 +50,14 @@
                                                     <td>${user.fullName}</td>
                                                     <td>${user.email}</td>
                                                     <td>${user.phone}</td>
+                                                    <td>${user.role.name}</td>
                                                     <td>
-                                                        <a href="/admin/user/${user.id}" class="btn btn-info btn-sm">Xem
-                                                            chi tiết</a>
+                                                        <a href="/admin/user/${user.id}" class="btn btn-info btn-sm">View</a>
                                                         <a href="/admin/user/${user.id}/edit"
-                                                            class="btn btn-warning btn-sm">Sửa</a>
+                                                            class="btn btn-warning btn-sm">Update</a>
+
+                                                        <a href="/admin/user/${user.id}/delete"
+                                                            class="btn btn-danger btn-sm">Delete</a>
                                                     </td>
                                                 </tr>
                                             </c:forEach>
