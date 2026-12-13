@@ -5,11 +5,12 @@ import java.util.List;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.view.RedirectView;
 
@@ -17,10 +18,13 @@ import com.sowhat.shopacc.domain.User;
 import com.sowhat.shopacc.service.UploadService;
 import com.sowhat.shopacc.service.UserService;
 
+import jakarta.validation.Valid;
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
+@RequestMapping("/admin")
 @Controller
 public class UserController {
 
@@ -34,7 +38,7 @@ public class UserController {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @RequestMapping(path = "/admin/users", method = RequestMethod.GET)
+    @GetMapping("/users")
     public String getUsersPage(Model model) {
         List<User> users = this.userService.getAllUsers();
         System.out.println("123" + users);
@@ -42,40 +46,47 @@ public class UserController {
         return "admin/user/table-users";
     }
 
-    @GetMapping(path = "/admin/create")
+    @GetMapping(path = "/create")
     public String getCreateUserAdminPage(Model model) {
         model.addAttribute("user", new User());
         model.addAttribute("title", "Create User");
         return "admin/user/create";
     }
 
-    @PostMapping(path = "/admin/user/create")
-    public RedirectView createUserAdmin(@ModelAttribute("user") User user,
+    @PostMapping(path = "/user/create")
+    public String createUserAdmin(@ModelAttribute("user") @Valid User user, BindingResult result,
             @RequestParam("avatarFile") MultipartFile avatarFile, RedirectAttributes redirectAttributes) {
         final RedirectView redirectView = new RedirectView("/admin/users", true);
         System.out.println(user);
+        List<FieldError> errors = result.getFieldErrors();
+        for (FieldError error : errors) {
+            System.out.println(error.getDefaultMessage());
+        }
+        if (errors.size() > 0) {
+            return "/admin/user/create";
+        }
         String avatar = this.uploadService.saveFile(avatarFile);
         String password = this.passwordEncoder.encode(user.getPassword());
         user.setAvatar(avatar);
         user.setPassword(password);
         user.setRole(this.userService.getRoleByName(user.getRole().getName()));
         this.userService.createUser(user);
-        return redirectView;
+        return "redirect:/admin/users";
     }
 
-    @GetMapping("/admin/user/{id}")
+    @GetMapping("/user/{id}")
     public String viewUserDetail(@PathVariable Long id, Model model) {
         model.addAttribute("user", this.userService.getUserById(id));
         return "admin/user/detail";
     }
 
-    @GetMapping("/admin/user/{id}/edit")
+    @GetMapping("/user/{id}/edit")
     public String editUser(@PathVariable Long id, Model model) {
         model.addAttribute("user", this.userService.getUserById(id));
         return "admin/user/create";
     }
 
-    @GetMapping("/admin/user/{id}/delete")
+    @GetMapping("/user/{id}/delete")
     public RedirectView deleteUser(@PathVariable Long id) {
         this.userService.deleteUser(this.userService.getUserById(id));
         final RedirectView redirectView = new RedirectView("/admin/users", true);

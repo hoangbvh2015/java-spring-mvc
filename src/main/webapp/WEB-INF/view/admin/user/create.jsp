@@ -55,11 +55,16 @@
                     </form:select>
 
                     <div class="mb-3">
+                       <c:set var="emailErrors"><form:errors path="email" cssClass="invalid-feedback"/></c:set>
+
                       <label class="form-label">Email address</label>
-                      <form:input type="email" class="form-control" path="email" />
-                      <div class="form-text">
-                        We'll never share your email with anyone else.
-                      </div>
+                      <form:input type="email" class="form-control ${not empty emailErrors ? 'is-invalid' : ''}" path="email" />
+                        <c:if test="${not empty emailErrors}">
+                            <tr>
+                                <td>${emailErrors}</td>
+                            </tr>
+                        </c:if>
+                      
                     </div>
                     <div class="mb-3">
                       <label class="form-label">Password</label>
