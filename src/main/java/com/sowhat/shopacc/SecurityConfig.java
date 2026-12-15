@@ -1,20 +1,84 @@
-// package com.sowhat.shopacc;
+package com.sowhat.shopacc;
 
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
 
-// import org.springframework.context.annotation.Bean;
-// import org.springframework.context.annotation.Configuration;
-// import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-// import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-// import org.springframework.security.web.SecurityFilterChain;
+import com.sowhat.shopacc.service.CustomUserDetailsService;
+import com.sowhat.shopacc.service.UserService;
 
-// @Configuration
-// public class SecurityConfig {
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+	private final UserService userService;
 
-//     @Bean
-//     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-//         return http
-//             .csrf(AbstractHttpConfigurer::disable)
-//             .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-//             .build();
-//     }
-// }
+	public SecurityConfig(UserService userService) {
+		this.userService = userService;
+	}
+
+	// @Bean
+	// public SecurityFilterChain securityFilterChain(HttpSecurity http) throws
+	// Exception {
+	// http
+	// .authorizeHttpRequests((authorize) -> authorize
+	// .requestMatchers("/login").permitAll()
+	// .anyRequest().authenticated()
+	// );
+
+	// return http.build();
+	// }
+
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http
+				.csrf(AbstractHttpConfigurer::disable)
+				.authorizeHttpRequests(auth -> auth
+						.requestMatchers("/login").permitAll()
+
+						// 1. Chỉ những user có quyền "ROLE_ADMIN" mới gọi được các API /admin/**
+						.requestMatchers("/admin/**").hasRole("ADMIN")
+
+						// 2. Các API còn lại chỉ cần đăng nhập (không phân biệt role) là vào được
+						.anyRequest().authenticated())
+				.httpBasic(Customizer.withDefaults())
+				.formLogin(Customizer.withDefaults())
+				.authenticationManager(authenticationManager());
+
+		return http.build();
+	}
+
+	@Bean
+	public AuthenticationManager authenticationManager() {
+		DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(userDetailsService());
+		authenticationProvider.setPasswordEncoder(passwordEncoder());
+
+		ProviderManager providerManager = new ProviderManager(authenticationProvider);
+		providerManager.setEraseCredentialsAfterAuthentication(false);
+
+		return providerManager;
+	}
+
+	@Bean
+	public UserDetailsService userDetailsService() {
+		return new CustomUserDetailsService(userService);
+	}
+
+	@Bean
+	public PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
+
+}

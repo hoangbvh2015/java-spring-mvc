@@ -39,4 +39,8 @@ public class UserService {
     public Role getRoleByName(String roleName){
         return this.roleRepository.findByName(roleName);
     }
+
+    public User getUserByUsername(String email) {
+        return this.userRepository.findByEmail(email);
+    }
 }

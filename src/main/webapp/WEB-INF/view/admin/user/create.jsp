@@ -43,33 +43,40 @@
               <div class="row mt-4">
                 <div class="col-6 mx-auto">
                   <h4>${title}</h4>
-                  <form:form method="post" enctype="multipart/form-data" action="/admin/user/create" modelAttribute="user">
+                  <form:form method="post" enctype="multipart/form-data" action="/admin/user/create"
+                    modelAttribute="user">
 
                     <div class="mb-3" style="display: none;">
                       <form:input class="form-control" path="id" />
                     </div>
-
-                    <form:select class="form-select" path="role.name">
-                      <form:option value="ADMIN">ADMIN</form:option>
-                      <form:option value="USER">USER</form:option>
-                    </form:select>
-
                     <div class="mb-3">
-                       <c:set var="emailErrors"><form:errors path="email" cssClass="invalid-feedback"/></c:set>
+                      <form:select class="form-select" path="role.name">
+                        <form:option value="ADMIN">ADMIN</form:option>
+                        <form:option value="USER">USER</form:option>
+                      </form:select>
+                    </div>
+                    <div class="mb-3">
 
+                      <c:set var="emailErrors">
+                        <form:errors path="email" cssClass="invalid-feedback" />
+                      </c:set>
                       <label class="form-label">Email address</label>
-                      <form:input type="email" class="form-control ${not empty emailErrors ? 'is-invalid' : ''}" path="email" />
-                        <c:if test="${not empty emailErrors}">
-                            <tr>
-                                <td>${emailErrors}</td>
-                            </tr>
-                        </c:if>
-                      
+                      <form:input type="email" class="form-control ${not empty emailErrors ? 'is-invalid' : ''}"
+                        path="email" />
+                      ${emailErrors}
+
                     </div>
                     <div class="mb-3">
+                      <c:set var="passwordErrors">
+                        <form:errors path="password" cssClass="invalid-feedback" />
+                      </c:set>
                       <label class="form-label">Password</label>
-                      <form:input type="password" class="form-control" path="password" />
+                      <form:input type="password" class="form-control ${not empty passwordErrors ? 'is-invalid' : ''}"
+                        path="password" />
+                      ${passwordErrors}
+
                     </div>
+
                     <div class="mb-3">
                       <label class="form-label">Phone number</label>
                       <form:input type="phone" class="form-control" path="phone" />
