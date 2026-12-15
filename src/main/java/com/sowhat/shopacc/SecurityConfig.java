@@ -20,6 +20,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import com.sowhat.shopacc.service.CustomUserDetailsService;
 import com.sowhat.shopacc.service.UserService;
 
+import jakarta.servlet.DispatcherType;
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -46,6 +48,9 @@ public class SecurityConfig {
 		http
 				.csrf(AbstractHttpConfigurer::disable)
 				.authorizeHttpRequests(auth -> auth
+
+						// 1. Cho phép các luồng FORWARD nội bộ (rất cần nếu dùng JSP) và trang ERROR
+						.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
 						.requestMatchers("/login").permitAll()
 
 						// 1. Chỉ những user có quyền "ROLE_ADMIN" mới gọi được các API /admin/**
@@ -54,7 +59,11 @@ public class SecurityConfig {
 						// 2. Các API còn lại chỉ cần đăng nhập (không phân biệt role) là vào được
 						.anyRequest().authenticated())
 				.httpBasic(Customizer.withDefaults())
-				.formLogin(Customizer.withDefaults())
+				// .formLogin(Customizer.withDefaults())
+				.formLogin((form) -> form
+						.loginPage("/login")
+						.loginProcessingUrl("/login")
+						.permitAll())
 				.authenticationManager(authenticationManager());
 
 		return http.build();
