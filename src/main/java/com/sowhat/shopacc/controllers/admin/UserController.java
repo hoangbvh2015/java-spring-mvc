@@ -56,7 +56,6 @@ public class UserController {
     @PostMapping(path = "/user/create")
     public String createUserAdmin(@ModelAttribute("user") @Valid User user, BindingResult result,
             @RequestParam("avatarFile") MultipartFile avatarFile, RedirectAttributes redirectAttributes) {
-        final RedirectView redirectView = new RedirectView("/admin/users", true);
         System.out.println(user);
         List<FieldError> errors = result.getFieldErrors();
         for (FieldError error : errors) {

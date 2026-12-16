@@ -12,7 +12,7 @@ prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
     <meta name="description" content="" />
     <meta name="author" content="" />
     <title>Login - SB Admin</title>
-    <link href="css/styles.css" rel="stylesheet" />
+    <link href="/css/styles.css" rel="stylesheet" />
     <script
       src="https://use.fontawesome.com/releases/v6.3.0/js/all.js"
       crossorigin="anonymous"
@@ -30,12 +30,13 @@ prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
                     <h3 class="text-center font-weight-light my-4">Login</h3>
                   </div>
                   <div class="card-body">
-                    <form>
+                    <form action="/login" method="post">
                       <div class="form-floating mb-3">
                         <input
                           class="form-control"
                           id="inputEmail"
                           type="email"
+                          name="username"
                           placeholder="name@example.com"
                         />
                         <label for="inputEmail">Email address</label>
@@ -44,10 +45,15 @@ prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
                         <input
                           class="form-control"
                           id="inputPassword"
+                          name="password"
                           type="password"
                           placeholder="Password"
                         />
                         <label for="inputPassword">Password</label>
+                      </div>
+                      <div>
+                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+
                       </div>
                       <div class="form-check mb-3">
                         <input
@@ -68,7 +74,9 @@ prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
                         <a class="small" href="password.html"
                           >Forgot Password?</a
                         >
-                        <a class="btn btn-primary" href="index.html">Login</a>
+                        <button type="submit"  class="btn btn-primary">
+                          Login
+                        </button>
                       </div>
                     </form>
                   </div>
@@ -104,6 +112,6 @@ prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
       crossorigin="anonymous"
     ></script>
-    <script src="js/scripts.js"></script>
+    <script src="/js/scripts.js"></script>
   </body>
 </html>
