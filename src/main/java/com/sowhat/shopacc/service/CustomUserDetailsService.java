@@ -25,13 +25,13 @@ public class CustomUserDetailsService implements UserDetailsService {
         if (user == null) {
             throw new UsernameNotFoundException("User not found");
         }
+        return new CustomUserDetails(user);
+        //   String roleName = "ROLE_" + user.getRole().getName();
 
-        String roleName = "ROLE_" + user.getRole().getName();
-
-        return new User(
-            user.getEmail(),
-            user.getPassword(),
-            java.util.Collections.singletonList(new SimpleGrantedAuthority(roleName))
-        );
+        // return new User(
+        //     user.getEmail(),
+        //     user.getPassword(),
+        //     java.util.Collections.singletonList(new SimpleGrantedAuthority(roleName))
+        // );
     }
 }

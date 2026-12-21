@@ -1,4 +1,5 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %> <%@taglib
+<%@ page contentType="text/html;charset=UTF-8" language="java" buffer="64kb" autoFlush="true" %>
+ <%@taglib
 prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!DOCTYPE html>
 <html lang="en">
@@ -30,7 +31,7 @@ prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
                     <h3 class="text-center font-weight-light my-4">Login</h3>
                   </div>
                   <div class="card-body">
-                    <form action="/login" method="post">
+                    <form action="${pageContext.request.contextPath}/login" method="post">
                       <div class="form-floating mb-3">
                         <input
                           class="form-control"
