@@ -5,12 +5,16 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.DefaultRedirectStrategy;
 import org.springframework.security.web.RedirectStrategy;
 import org.springframework.security.web.WebAttributes;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+
+import com.sowhat.shopacc.domain.User;
+import com.sowhat.shopacc.service.UserService;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,6 +23,9 @@ import jakarta.servlet.http.HttpSession;
 
 public class CustomSuccessHandler
         implements AuthenticationSuccessHandler {
+
+    @Autowired
+    private UserService userService;
 
     private RedirectStrategy redirectStrategy = new DefaultRedirectStrategy();
 
@@ -29,7 +36,7 @@ public class CustomSuccessHandler
             throws java.io.IOException, ServletException {
 
         handle(request, response, authentication);
-        clearAuthenticationAttributes(request);
+        clearAuthenticationAttributes(request, authentication);
     }
 
     protected void handle(
@@ -63,11 +70,19 @@ public class CustomSuccessHandler
         throw new IllegalStateException();
     }
 
-    protected void clearAuthenticationAttributes(HttpServletRequest request) {
+    protected void clearAuthenticationAttributes(HttpServletRequest request, Authentication authentication) {
         HttpSession session = request.getSession(false);
         if (session == null) {
             return;
         }
+        String email = authentication.getName();
+        User user = this.userService.getUserByEmail(email);
+        // Có thể set các thuộc tính session ở đây: như thông tin người dùng đăng nhập,
+        // quyền truy cập, v.v.
+        session.setAttribute("fullName", user.getFullName());
+        session.setAttribute("email", user.getEmail());
+        session.setAttribute("phone", user.getPhone());
+
         session.removeAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
     }
 

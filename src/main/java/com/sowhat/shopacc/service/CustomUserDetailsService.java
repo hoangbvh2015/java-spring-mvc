@@ -21,17 +21,10 @@ public class CustomUserDetailsService implements UserDetailsService {
      @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         // TODO Auto-generated method stub
-        com.sowhat.shopacc.domain.User user = this.userService.getUserByUsername(username);
+        com.sowhat.shopacc.domain.User user = this.userService.getUserByEmail(username);
         if (user == null) {
             throw new UsernameNotFoundException("User not found");
         }
         return new CustomUserDetails(user);
-        //   String roleName = "ROLE_" + user.getRole().getName();
-
-        // return new User(
-        //     user.getEmail(),
-        //     user.getPassword(),
-        //     java.util.Collections.singletonList(new SimpleGrantedAuthority(roleName))
-        // );
     }
 }

@@ -42,8 +42,12 @@ public class SecurityConfiguration {
         http
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(new CookieCsrfTokenRepository())
+
+                        // Nếu dùng: Invalid CSRF token found for http://localhost:8080/login
                         // bị lỗi 403 sau khi logout khi dùng HttpSessionCsrfTokenRepository
                         // .csrfTokenRepository(new HttpSessionCsrfTokenRepository())
+
+                        // Nếu ko thêm: Invalid CSRF token found for http://localhost:8080/logout
                         .csrfTokenRequestHandler(csrfRequestHandler))
 
                 // .sessionManagement(session -> session

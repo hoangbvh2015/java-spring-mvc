@@ -40,7 +40,7 @@ public class UserService {
         return this.roleRepository.findByName(roleName);
     }
 
-    public User getUserByUsername(String email) {
+    public User getUserByEmail(String email) {
         return this.userRepository.findByEmail(email);
     }
 }
