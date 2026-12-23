@@ -26,7 +26,7 @@ public class Order {
     private User user;
 
     @OneToMany(mappedBy = "order")
-    private List<OrderProductDetail> orderDetails;
+    private List<OrderProductDetail> orderProductDetails;
 
     public Order() {
     }

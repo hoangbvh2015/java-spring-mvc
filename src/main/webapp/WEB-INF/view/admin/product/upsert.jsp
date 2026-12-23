@@ -96,7 +96,7 @@
                                                 <input class="form-control" type="file" id="prodImg" name="prodImg">
                                             </div>
                                             <div class="mb-3 row col-5">
-                                                <img id="prodImgPreview">
+                                                <img id="prodImgPreview" src="/images/products/${product.image}">
                                             </div>
 
                                             <button type="submit" class="btn btn-primary">Submit</button>

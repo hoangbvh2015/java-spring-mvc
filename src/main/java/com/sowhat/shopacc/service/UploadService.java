@@ -18,10 +18,10 @@ public class UploadService {
         this.servletContext = servletContext;
     }
 
-    public String saveFile(MultipartFile file) {
+    public String uploadFile(MultipartFile file, String uploadDir) {
         String rootPath = this.servletContext.getRealPath("/resources/images");
         String finalName = "";
-        File dir = new File(rootPath + File.separator + "avatar");
+        File dir = new File(rootPath + File.separator + uploadDir);
         if (!dir.exists())
             dir.mkdirs();
 

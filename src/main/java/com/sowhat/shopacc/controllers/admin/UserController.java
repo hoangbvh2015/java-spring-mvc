@@ -55,7 +55,7 @@ public class UserController {
 
     @PostMapping(path = "/user/create")
     public String createUserAdmin(@ModelAttribute("user") @Valid User user, BindingResult result,
-            @RequestParam("avatarFile") MultipartFile avatarFile, RedirectAttributes redirectAttributes) {
+            @RequestParam("avatarFile") MultipartFile avatarFile) {
         System.out.println(user);
         List<FieldError> errors = result.getFieldErrors();
         for (FieldError error : errors) {
@@ -64,7 +64,7 @@ public class UserController {
         if (errors.size() > 0) {
             return "/admin/user/create";
         }
-        String avatar = this.uploadService.saveFile(avatarFile);
+        String avatar = this.uploadService.uploadFile(avatarFile, "avatars");
         String password = this.passwordEncoder.encode(user.getPassword());
         user.setAvatar(avatar);
         user.setPassword(password);

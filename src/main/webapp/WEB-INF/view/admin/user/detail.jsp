@@ -27,10 +27,14 @@
                     <div class="row col-9 mx-auto mt-5">
                         <h2>Chi tiết người dùng</h2>
                         <p><strong>ID:</strong> ${user.id}</p>
+                        <p><strong>Vai trò:</strong> ${user.role.name}</p>
                         <p><strong>Họ tên:</strong> ${user.fullName}</p>
                         <p><strong>Email:</strong> ${user.email}</p>
                         <p><strong>Số điện thoại:</strong> ${user.phone}</p>
                         <p><strong>Địa chỉ:</strong> ${user.address}</p>
+                        <div class="mb-3 row col-5">
+                            <img id="avatar" src="/images/avatars/${user.avatar}">
+                        </div>
                         <div class="mt3">
                             <a href="/admin/users" class="btn btn-primary btn-sm">Quay lại danh sách</a>
                             <a href="/admin/user/${user.id}/edit" class="btn btn-warning btn-sm">Sửa</a>

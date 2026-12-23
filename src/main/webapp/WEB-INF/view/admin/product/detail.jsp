@@ -30,6 +30,9 @@
                         <p><strong>Tên sản phẩm:</strong> ${product.name}</p>
                         <p><strong>Giá:</strong> ${product.price}</p>
                         <p><strong>Số lượng:</strong> ${product.quantity}</p>
+                        <div class="mb-3 row col-4">
+                            <img id="prodImgPreview" src="/images/products/${product.image}">
+                        </div>
                         <div class="mt3">
                             <a href="/admin/products" class="btn btn-primary btn-sm">Quay lại danh sách</a>
                             <a href="/admin/product/${product.id}/edit" class="btn btn-warning btn-sm">Sửa</a>

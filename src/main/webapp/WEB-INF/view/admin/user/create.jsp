@@ -96,7 +96,7 @@
                       <input class="form-control" type="file" id="avatarFile" name="avatarFile">
                     </div>
                     <div class="mb-3 row col-4">
-                      <img id="avatarPreview">
+                      <img id="avatarPreview" src="/images/avatars/${user.avatar}">
                     </div>
 
                     <button type="submit" class="btn btn-primary">Submit</button>
