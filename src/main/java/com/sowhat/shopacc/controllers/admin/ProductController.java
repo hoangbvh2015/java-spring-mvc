@@ -65,11 +65,9 @@ public class ProductController {
     }
 
     @PostMapping("/product/create")
-    public String createProduct(@ModelAttribute("product") @Valid Product product, BindingResult result,
+    public String upsertProduct(@ModelAttribute("product") @Valid Product product, BindingResult result,
             @RequestParam("prodImg") MultipartFile image) {
         System.out.println(product);
-        this.productService.addProduct(product);
-
         List<FieldError> errors = result.getFieldErrors();
         for (FieldError error : errors) {
             System.out.println(error.getDefaultMessage());
@@ -77,9 +75,11 @@ public class ProductController {
         if (errors.size() > 0) {
             return "admin/product/upsert";
         }
-        String imageFileName = this.uploadService.uploadFile(image, "products");
-        product.setImage(imageFileName);
-        this.productService.addProduct(product);
+        if (!image.isEmpty()) {
+            String imageFileName = this.uploadService.uploadFile(image, "products");
+            product.setImage(imageFileName);
+        }
+        this.productService.upsertProduct(product);
         return "redirect:/admin/products";
     }
 

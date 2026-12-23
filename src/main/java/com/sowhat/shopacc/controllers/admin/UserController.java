@@ -64,9 +64,12 @@ public class UserController {
         if (errors.size() > 0) {
             return "/admin/user/create";
         }
-        String avatar = this.uploadService.uploadFile(avatarFile, "avatars");
+        if(!avatarFile.isEmpty()) {
+            String avatar = this.uploadService.uploadFile(avatarFile, "avatars");
+            user.setAvatar(avatar);
+        }
+
         String password = this.passwordEncoder.encode(user.getPassword());
-        user.setAvatar(avatar);
         user.setPassword(password);
         user.setRole(this.userService.getRoleByName(user.getRole().getName()));
         this.userService.createUser(user);

@@ -23,7 +23,7 @@ public class ProductService {
         return this.productRepository.findAll();
     }
 
-    public Product addProduct(Product product) {
+    public Product upsertProduct(Product product) {
         return this.productRepository.save(product);
     }
 }
