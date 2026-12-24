@@ -11,4 +11,6 @@ public interface CartProductDetailRepository extends JpaRepository<CartProductDe
 
     CartProductDetail findByCartIdAndProductId(long cartId, long productId);
 
+    CartProductDetail findById(long id);
+
 }

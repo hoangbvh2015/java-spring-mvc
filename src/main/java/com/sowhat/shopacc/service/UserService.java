@@ -9,6 +9,8 @@ import com.sowhat.shopacc.domain.User;
 import com.sowhat.shopacc.repository.RoleRepository;
 import com.sowhat.shopacc.repository.UserRepository;
 
+import jakarta.persistence.EntityNotFoundException;
+
 @Service 
 public class UserService {
     private final UserRepository userRepository;
@@ -42,5 +44,16 @@ public class UserService {
 
     public User getUserByEmail(String email) {
         return this.userRepository.findByEmail(email);
+    }
+
+    public User getRequiredUserByEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Authenticated user email is missing");
+        }
+        User user = getUserByEmail(email);
+        if (user == null) {
+            throw new EntityNotFoundException("User not found: " + email);
+        }
+        return user;
     }
 }

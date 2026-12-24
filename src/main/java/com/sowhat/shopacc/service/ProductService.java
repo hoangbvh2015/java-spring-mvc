@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import com.sowhat.shopacc.domain.Product;
 import com.sowhat.shopacc.repository.ProductRepository;
 
+import jakarta.persistence.EntityNotFoundException;
+
 @Service
 public class ProductService {
     private final ProductRepository productRepository;
@@ -25,5 +27,13 @@ public class ProductService {
 
     public Product upsertProduct(Product product) {
         return this.productRepository.save(product);
+    }
+
+    public Product getRequiredProductById(Long productId) {
+        Product product = getProductById(productId);
+        if (product == null) {
+            throw new EntityNotFoundException("Product not found: " + productId);
+        }
+        return product;
     }
 }

@@ -62,4 +62,34 @@ public class CartController {
         return "redirect:/";
     }
 
+    @PostMapping("/increase")
+    public String deleteProduct(@RequestParam("cartProductDetailId") long cartProductDetailId,
+            Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+        cartService.deleteProduct(authentication.getName(), cartProductDetailId);
+        return "redirect:/cart/detail";
+    }
+
+    @PostMapping("/increase")
+    public String increaseProductQuantity(@RequestParam("cartProductDetailId") long cartProductDetailId,
+            Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+        cartService.increaseProductQuantity(authentication.getName(), cartProductDetailId);
+        return "redirect:/cart/detail";
+    }
+
+    @PostMapping("/decrease")
+    public String decreaseProductQuantity(@RequestParam("cartProductDetailId") long cartProductDetailId,
+            Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+        cartService.decreaseProductQuantity(authentication.getName(), cartProductDetailId);
+        return "redirect:/cart/detail";
+    }
+
 }

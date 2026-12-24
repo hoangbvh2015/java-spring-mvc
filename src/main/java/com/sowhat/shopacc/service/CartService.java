@@ -56,10 +56,12 @@ public class CartService {
 
         // 2. Tìm item đã có trong giỏ (so sánh Long an toàn bằng Objects.equals)
         // CartProductDetail existingDetail = cart.getCartProductDetails().stream()
-        //         .filter(d -> d.getProduct() != null && Objects.equals(d.getProduct().getId(), productId))
-        //         .findFirst()
-        //         .orElse(null);
-        CartProductDetail existingDetail = this.cartProductDetailRepository.findByCartIdAndProductId(cart.getId(), productId );
+        // .filter(d -> d.getProduct() != null && Objects.equals(d.getProduct().getId(),
+        // productId))
+        // .findFirst()
+        // .orElse(null);
+        CartProductDetail existingDetail = this.cartProductDetailRepository.findByCartIdAndProductId(cart.getId(),
+                productId);
 
         if (existingDetail != null) {
             int currentQty = existingDetail.getQuantity();
@@ -75,17 +77,91 @@ public class CartService {
 
         // 3. Đồng bộ sum theo tổng quantity thực tế (tránh lệch khi sửa/xóa item)
         int totalQuantity = cart.getCartProductDetails().stream()
-                .mapToInt(d -> d.getQuantity() )
+                .mapToInt(d -> d.getQuantity())
                 .sum();
         cart.setSum(totalQuantity);
 
         cartRepository.save(cart);
     }
 
-    public void deleteProduct(){
-        
+    @Transactional
+    public void decreaseProductQuantity(String userEmail, long cartProductDetailId) {
+        User user = userService.getRequiredUserByEmail(userEmail);
+
+        // 1. Lấy hoặc tạo Cart và persist trước để có managed ID
+        Cart cart = cartRepository.findByUserId(user.getId());
+        if (cart == null) {
+            return;
+        }
+
+        CartProductDetail existingDetail = this.cartProductDetailRepository.findById(cartProductDetailId);
+        if (existingDetail == null || existingDetail.getQuantity() == 0) {
+            return;
+        }
+
+        if (existingDetail.getQuantity() == 1) {
+            cart.removeDetail(existingDetail);
+        } else {
+            existingDetail.setQuantity(existingDetail.getQuantity() - 1);
+        }
+
+        int totalQuantity = cart.getCartProductDetails().stream()
+                .mapToInt(CartProductDetail::getQuantity)
+                .sum();
+        cart.setSum(totalQuantity);
+
+        this.cartRepository.save(cart);
     }
 
+    @Transactional
+    public void increaseProductQuantity(String userEmail, long cartProductDetailId) {
+        User user = userService.getRequiredUserByEmail(userEmail);
+
+        // 1. Lấy hoặc tạo Cart và persist trước để có managed ID
+        Cart cart = cartRepository.findByUserId(user.getId());
+        if (cart == null) {
+            return;
+        }
+
+        CartProductDetail existingDetail = this.cartProductDetailRepository.findById(cartProductDetailId);
+        if (existingDetail == null || existingDetail.getQuantity() == 0) {
+            return;
+        }
+
+        existingDetail.setQuantity(existingDetail.getQuantity() + 1);
+
+        int totalQuantity = cart.getCartProductDetails().stream()
+                .mapToInt(CartProductDetail::getQuantity)
+                .sum();
+        cart.setSum(totalQuantity);
+
+        this.cartRepository.save(cart);
+    }
+
+    @Transactional
+    public void deleteProduct(String userEmail, long cartProductDetailId) {
+        User user = userService.getRequiredUserByEmail(userEmail);
+        // 1. Lấy hoặc tạo Cart và persist trước để có managed ID
+        Cart cart = cartRepository.findByUserId(user.getId());
+        if (cart == null) {
+            return;
+        }
+
+        CartProductDetail existingDetail = this.cartProductDetailRepository.findById(cartProductDetailId);
+
+        if (existingDetail == null || existingDetail.getQuantity() == 0) {
+            return;
+        }
+
+        cart.removeDetail(existingDetail);
+
+        int totalQuantity = cart.getCartProductDetails().stream()
+                .mapToInt(CartProductDetail::getQuantity)
+                .sum();
+        cart.setSum(totalQuantity);
+
+        this.cartRepository.save(cart);
+    }
 
     public Cart findCartByUserId(Long userId) {
         return this.cartRepository.findByUserId(userId);
