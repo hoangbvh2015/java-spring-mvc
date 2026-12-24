@@ -62,7 +62,7 @@ public class CartController {
         return "redirect:/";
     }
 
-    @PostMapping("/increase")
+    @PostMapping("/delete")
     public String deleteProduct(@RequestParam("cartProductDetailId") long cartProductDetailId,
             Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {

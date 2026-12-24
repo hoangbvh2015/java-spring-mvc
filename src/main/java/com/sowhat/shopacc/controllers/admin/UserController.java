@@ -62,7 +62,7 @@ public class UserController {
             System.out.println(error.getDefaultMessage());
         }
         if (errors.size() > 0) {
-            return "/admin/user/create";
+            return "admin/user/create";
         }
         if(!avatarFile.isEmpty()) {
             String avatar = this.uploadService.uploadFile(avatarFile, "avatars");
