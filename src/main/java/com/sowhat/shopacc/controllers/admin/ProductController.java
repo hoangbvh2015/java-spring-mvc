@@ -37,19 +37,19 @@ public class ProductController {
 
     @GetMapping("/products")
     public String getProductPage(Model model) {
-        model.addAttribute("products", this.productService.getAllProduct());
+        model.addAttribute("products", this.productService.getAllProducts());
         return "admin/product/table-products";
     }
 
     @GetMapping("/product/{id}")
     public String getCreateProductPage(@PathVariable long id, Model model) {
-        model.addAttribute("product", this.productService.geProductById(id));
+        model.addAttribute("product", this.productService.getProductById(id));
         return "admin/product/detail";
     }
 
     @GetMapping("/product/{id}/edit")
     public String getEditProductPage(@PathVariable long id, Model model) {
-        Product product = this.productService.geProductById(id);
+        Product product = this.productService.getProductById(id);
         if (product == null) {
             return "redirect:/admin/products";
         }

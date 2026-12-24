@@ -26,6 +26,9 @@ public class CartProductDetail {
 
     private int quantity;
 
+    public CartProductDetail() {
+    }
+
     public CartProductDetail(long id, Cart cart, Product product, int quantity) {
         this.id = id;
         this.cart = cart;
@@ -65,5 +68,7 @@ public class CartProductDetail {
         this.quantity = quantity;
     }
 
-    
+    public double getTotal(){
+        return this.getProduct().getPrice() * quantity;
+    }
 }

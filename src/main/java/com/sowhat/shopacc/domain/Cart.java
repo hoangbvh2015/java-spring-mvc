@@ -1,8 +1,10 @@
 package com.sowhat.shopacc.domain;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.annotation.Generated;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -24,8 +26,21 @@ public class Cart {
     @JoinColumn(name = "user_id")
     private User user;
 
-    @OneToMany(mappedBy = "cart")
-    private List<CartProductDetail> cartProductDetails;
+    // CascadeType.PERSIST: Khi Cart chưa có trong DB (hoặc đang managed
+    // trongtransaction) và
+    // bạn add CartProductDetail mới vào list rồi save Cart,
+    // JPA tự INSERT luôn các dòng CartProductDetail mới.
+
+    // CascadeType.MERGE: Khi Cart (detached/merge) được cập nhật, các thay đổi trên
+    // CartProductDetail cũng được merge theo.
+
+    // orphanRemoval = true: Nếu bạn remove một CartProductDetail khỏi
+    // cart.getCartProductDetails() (ví dụ xóa sản phẩm khỏi giỏ),
+    // JPA sẽ tự DELETE dòng đó khỏi DB khi flush — khác với CascadeType.REMOVE vốn
+    // chỉ chạy khi xóa cả Cart.
+
+    @OneToMany(mappedBy = "cart", cascade = { CascadeType.PERSIST, CascadeType.MERGE }, orphanRemoval = true)
+    private List<CartProductDetail> cartProductDetails = new ArrayList<>();
 
     private int sum;
 
@@ -63,6 +78,19 @@ public class Cart {
         this.cartProductDetails = cartProductDetails;
     }
 
+    public void addDetail(CartProductDetail detail) {
+        if (this.cartProductDetails == null) {
+            this.cartProductDetails = new ArrayList<>();
+        }
+        cartProductDetails.add(detail);
+        detail.setCart(this);
+    }
+
+    public void removeDetail(CartProductDetail detail) {
+        cartProductDetails.remove(detail);
+        detail.setCart(null);
+    }
+
     public int getSum() {
         return sum;
     }
@@ -70,8 +98,15 @@ public class Cart {
     public void setSum(int sum) {
         this.sum = sum;
     }
-    
 
-    
+    public double calculateTotalPrice() {
+        if (cartProductDetails == null || cartProductDetails.isEmpty()) {
+            return 0.0;
+        }
+        return cartProductDetails.stream()
+                .filter(d -> d.getProduct() != null)
+                .mapToDouble(d -> d.getTotal())
+                .sum();
+    }
 
 }

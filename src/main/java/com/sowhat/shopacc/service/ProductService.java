@@ -15,11 +15,11 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
-    public Product geProductById(long id) {
+    public Product getProductById(long id) {
         return this.productRepository.findById(id);
     }
 
-    public List<Product> getAllProduct() {
+    public List<Product> getAllProducts() {
         return this.productRepository.findAll();
     }
 
